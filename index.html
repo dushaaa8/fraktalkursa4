@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Курсова: Пряма Мінковського</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #controls {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        label { margin-right: 10px; }
+        input[type="number"] { width: 60px; }
+        canvas {
+            border: 1px solid #ccc;
+            background-color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Генератор прямої Минковського</h2>
+
+    <div id="controls">
+        <label for="iterations">Рівень ітерації (0-5):</label>
+        <input type="number" id="iterations" value="2" min="0" max="6">
+        <button id="drawButton">Генерувати</button>
+    </div>
+
+    <canvas id="fractalCanvas" width="600" height="400"></canvas>
+
+    <script>
+        const canvas = document.getElementById('fractalCanvas');
+
+        const ctx = canvas.getContext('2d'); 
+        
+        const iterInput = document.getElementById('iterations');
+        const drawButton = document.getElementById('drawButton');
+
+
+        function draw() {
+            const i = parseInt(iterInput.value, 10);
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.beginPath();
+
+            ctx.strokeStyle = 'black';
+            ctx.lineWidth = 1;
+
+            drawMinkowski(
+                0, canvas.height / 2, 
+                canvas.width, canvas.height / 2, 
+                i
+            );
+            ctx.stroke();
+        }
+
+        function drawMinkowski(xa, ya, xi, yi, i) {
+            if (i === 0) {
+                ctx.moveTo(xa, ya);
+                ctx.lineTo(xi, yi); 
+            } else {
+                
+                const xb = xa + (xi - xa) * 1/4;
+                const yb = ya + (yi - ya) * 1/4;
+
+                const xe = xa + (xi - xa) * 2/4;
+                const ye = ya + (yi - ya) * 2/4;
+                
+                const xh = xa + (xi - xa) * 3/4;
+                const yh = ya + (yi - ya) * 3/4;
+
+                const cos90 = 0;
+
+                let sin90 = -1; 
+                const xc = xb + (xe - xb) * cos90 - sin90 * (ye - yb);
+                const yc = yb + (xe - xb) * sin90 + cos90 * (ye - yb);
+
+                const xd = xc + (xe - xb);
+                const yd = yc + (ye - yb);
+
+                sin90 = 1; 
+                const xf = xe + (xh - xe) * cos90 - sin90 * (yh - ye);
+                const yf = ye + (xh - xe) * sin90 + cos90 * (yh - ye);
+
+                const xg = xf + (xh - xe);
+                const yg = yf + (yh - ye);
+
+                drawMinkowski(xa, ya, xb, yb, i - 1);
+                drawMinkowski(xb, yb, xc, yc, i - 1);
+                drawMinkowski(xc, yc, xd, yd, i - 1);
+                drawMinkowski(xd, yd, xe, ye, i - 1);
+                drawMinkowski(xe, ye, xf, yf, i - 1);
+                drawMinkowski(xf, yf, xg, yg, i - 1);
+                drawMinkowski(xg, yg, xh, yh, i - 1);
+                drawMinkowski(xh, yh, xi, yi, i - 1);
+            }
+        }
+        drawButton.addEventListener('click', draw);
+        iterInput.addEventListener('change', draw);
+
+        draw(); 
+        
+    </script>
+</body>
+</html>
